@@ -92,7 +92,10 @@ Passed only when the model provides them, so omitting them keeps Tabstack's defa
     browser rendering).
   - `nocache`: `true` to bypass the cache.
   - `country`: ISO 3166-1 alpha-2 code (for example `"US"`) for geotargeted fetches.
-- `research_question`: `mode` (`"fast"` | `"balanced"`), `nocache`.
+- `research_question`:
+  - `mode`: `"fast"` (default) | `"balanced"`. `"balanced"` is more thorough and needs a Team or
+    Pro plan.
+  - `nocache`: `true` to bypass the cache.
 - `automate_browser_task`: `data` (context for form filling), `country`, `max_iterations`,
   `max_validation_attempts`. The plugin passes the last two through as plain integers and enforces
   no limits. When omitted, the Tabstack API applies its defaults: `max_iterations` 50 (range
