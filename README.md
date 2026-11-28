@@ -149,6 +149,12 @@ the payload carries the SDK's message and the HTTP status:
 {"error": "<SDK message>", "status": 429}
 ```
 
+A browser automation run that fails returns its failure message with no status:
+
+```json
+{"error": "Automation failed: <message>"}
+```
+
 ## Development
 
 ```bash
