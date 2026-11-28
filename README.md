@@ -128,9 +128,10 @@ Behaviour worth knowing:
 | `TABSTACK_API_KEY` | Required. Get one at [console.tabstack.ai](https://console.tabstack.ai). |
 | `TABSTACK_BASE_URL` | Optional. Point the SDK at a different API base URL. |
 
-Keys are read through Hermes' config layer first (`~/.hermes/.env`, written by `hermes config set`), then the
-process environment, so credentials work in gateway sessions, delegated children, and subprocess
-agent runs where the variable was never exported.
+Keys are read through Hermes' config layer, which checks the process environment and then
+`~/.hermes/.env` (where `hermes config set` writes them), so credentials work in gateway sessions,
+delegated children, and subprocess agent runs where the variable was never exported. An exported
+`TABSTACK_API_KEY` takes precedence over the value in `~/.hermes/.env`.
 
 Without a key the plugin still loads and the tools still appear in `hermes tools list`, but their
 `check_fn` keeps them out of dispatch until a key is set. The SDK is imported and the client built on
