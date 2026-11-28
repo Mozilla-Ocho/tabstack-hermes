@@ -4,6 +4,10 @@ version: 0.1.0
 description: "Tabstack web intelligence for Hermes: schema-enforced extraction, multi-source research, AI transformation, and browser automation, plus a `tabstack` web extract backend. Requires TABSTACK_API_KEY (get one at https://console.tabstack.ai)."
 author: Tabstack
 kind: standalone
+# Installed into Hermes' own environment by `hermes plugins install` (git path). The pip path gets
+# the same requirement from pyproject.toml; tests/test_manifest.py keeps the two in sync.
+python_dependencies:
+  - "tabstack>=2.6.1"
 requires_env:
   - TABSTACK_API_KEY
 provides_tools:

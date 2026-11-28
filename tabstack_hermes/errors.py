@@ -16,7 +16,7 @@ __all__ = ["MISSING_KEY_ERROR", "error_payload", "error_json", "ok_json"]
 
 MISSING_KEY_ERROR = (
     "TABSTACK_API_KEY is not set. Get a key at https://console.tabstack.ai, then "
-    "set it with `hermes env set TABSTACK_API_KEY <key>` or export it in your shell."
+    "set it with `hermes config set TABSTACK_API_KEY <key>` or export it in your shell."
 )
 
 

@@ -66,7 +66,7 @@ tests/                 pytest, no network
 ```bash
 uv venv --python 3.11
 uv pip install -e ".[test,dev]"
-pytest                          # 44 tests, no network
+pytest                          # 46 tests, no network
 ruff check .
 ruff format --check .           # CI runs this, so format before pushing
 ```
@@ -147,7 +147,10 @@ Confirmed against hermes-agent 0.19.0:
 
 ## Pre-publish
 
-- Confirm the `tabstack>=2.6.1` floor matches the intended SDK line.
+- Confirm the `tabstack>=2.6.1` floor matches the intended SDK line. It is declared twice:
+  `dependencies` in `pyproject.toml` (the pip path) and `python_dependencies` in
+  `tabstack_hermes/plugin.yaml` (the git path, where Hermes copies only that directory and installs
+  what the manifest declares into its own environment). `tests/test_manifest.py` fails if they differ.
 - `hermes-agent` must stay out of `dependencies`: it is the host, and pulling in its exact-pinned
   dependency set would wreck any environment that only wants this plugin.
 - Bump `version` in **both** `pyproject.toml` and `tabstack_hermes/plugin.yaml`, plus `__version__` in
