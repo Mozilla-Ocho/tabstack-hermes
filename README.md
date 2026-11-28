@@ -24,33 +24,47 @@ cover:
 
 ## Install
 
-Requires Python 3.11 or newer (same floor as `hermes-agent`) and a Tabstack API key from
-[console.tabstack.ai](https://console.tabstack.ai).
+You need a Tabstack API key from [console.tabstack.ai](https://console.tabstack.ai). There are two
+ways to install the plugin. Pick the one that matches how you installed Hermes.
 
-```bash
-pip install tabstack-hermes
-hermes plugins enable tabstack
-hermes env set TABSTACK_API_KEY <your-key>
-```
-
-Plugins are opt-in, so `hermes plugins enable tabstack` is required: the pip package puts the plugin
-on Hermes' discovery path, the enable step lets it load.
-
-Prefer to install from git instead of PyPI:
+### From git (Hermes installed with the install script)
 
 ```bash
 hermes plugins install Mozilla-Ocho/tabstack-hermes/tabstack_hermes --enable
+hermes config set TABSTACK_API_KEY <your-key>
 ```
 
-The `/tabstack_hermes` suffix is the subdirectory holding the plugin: `plugin.yaml` sits next to the
-code so one directory serves both install paths. Hermes renames the installed directory to the
-manifest name, so it lands at `~/.hermes/plugins/tabstack/` either way.
+The `/tabstack_hermes` suffix is the subdirectory holding the plugin. Hermes copies it to
+`~/.hermes/plugins/tabstack/` (renamed to the manifest name) and installs the
+[Tabstack SDK](https://pypi.org/project/tabstack/) into its own environment from the
+`python_dependencies` entry in `plugin.yaml`. Hermes asks before installing Python dependencies; in
+a non-interactive shell, add `--yes-deps` to answer that question up front.
 
-Confirm it loaded:
+### From PyPI (Hermes installed with pip)
 
 ```bash
-hermes plugins list      # tabstack, enabled, 5 tools
-hermes tools             # the tabstack toolset
+python -m pip install tabstack-hermes
+hermes plugins enable tabstack
+hermes config set TABSTACK_API_KEY <your-key>
+```
+
+Run `pip` with the same Python environment Hermes runs from, or Hermes will not find the plugin.
+Requires Python 3.11 or newer (the same floor as `hermes-agent`). A pip install loads from
+site-packages through the `hermes_agent.plugins` entry point, so nothing is written to
+`~/.hermes/plugins/` and `hermes plugins list` shows the source as `entrypoint`.
+
+The install script manages its own Python environment under `~/.hermes/` and rebuilds it on
+updates, so a package added there with pip does not persist. Use the git install for a
+script-installed Hermes.
+
+Plugins are opt-in, so the plugin loads only once it is enabled (`--enable` on the git install,
+`hermes plugins enable tabstack` after a pip install).
+
+### Confirm it loaded
+
+```bash
+hermes plugins list      # tabstack, enabled
+hermes tools list        # the tabstack toolset
 ```
 
 ## The tools
@@ -78,9 +92,14 @@ Passed only when the model provides them, so omitting them keeps Tabstack's defa
     browser rendering).
   - `nocache`: `true` to bypass the cache.
   - `country`: ISO 3166-1 alpha-2 code (for example `"US"`) for geotargeted fetches.
-- `research_question`: `mode` (`"fast"` | `"balanced"`), `nocache`.
+- `research_question`:
+  - `mode`: `"fast"` (default) | `"balanced"`. `"balanced"` is more thorough and needs a Team or
+    Pro plan.
+  - `nocache`: `true` to bypass the cache.
 - `automate_browser_task`: `data` (context for form filling), `country`, `max_iterations`,
-  `max_validation_attempts`.
+  `max_validation_attempts`. The plugin passes the last two through as plain integers and enforces
+  no limits. When omitted, the Tabstack API applies its defaults: `max_iterations` 50 (range
+  1-100) and `max_validation_attempts` 3 (range 1-10).
 
 ## Tabstack as the web extract backend
 
@@ -112,28 +131,29 @@ Behaviour worth knowing:
 | `TABSTACK_API_KEY` | Required. Get one at [console.tabstack.ai](https://console.tabstack.ai). |
 | `TABSTACK_BASE_URL` | Optional. Point the SDK at a different API base URL. |
 
-Keys are read through Hermes' config layer first (`~/.hermes/.env` via `hermes env set`), then the
-process environment, so credentials work in gateway sessions, delegated children, and subprocess
-agent runs where the variable was never exported.
+Keys are read through Hermes' config layer, which checks the process environment and then
+`~/.hermes/.env` (where `hermes config set` writes them), so credentials work in gateway sessions,
+delegated children, and subprocess agent runs where the variable was never exported. An exported
+`TABSTACK_API_KEY` takes precedence over the value in `~/.hermes/.env`.
 
-Without a key the plugin still loads and the tools still appear in `hermes tools`, but their
+Without a key the plugin still loads and the tools still appear in `hermes tools list`, but their
 `check_fn` keeps them out of dispatch until a key is set. The SDK is imported and the client built on
 the first tool call, so a session that never calls Tabstack pays no cold-start cost.
 
 ## Error handling
 
-Handlers never raise. A failure returns JSON the model can act on, with the HTTP status when the API
-supplied one:
+Handlers never raise. A failure returns JSON the model can act on. When the API rejects a request,
+the payload carries the SDK's message and the HTTP status:
 
 ```json
-{"error": "Extract failed for https://example.com", "status": 429}
+{"error": "<SDK message>", "status": 429}
 ```
 
 ## Development
 
 ```bash
 uv venv --python 3.11 && uv pip install -e ".[test,dev]"
-pytest                    # 44 tests, no network
+pytest                    # 46 tests, no network
 ruff check . && ruff format --check .
 ```
 
@@ -148,6 +168,13 @@ PyPI through trusted publishing after lint and tests pass.
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md) for the contributor guide and [AGENTS.md](./AGENTS.md) for the
 architecture, conventions, and the host API surface this plugin depends on.
+
+## Feedback
+
+Report a Tabstack problem or request a feature in
+[tabstack-feedback](https://github.com/Mozilla-Ocho/tabstack-feedback/issues/new/choose). Include
+the plugin version, the tool name, and the `error` (and `status`, if present) the tool returned. For a bug in this plugin's own code, open an issue in this repo. Never paste API
+keys or personal data into an issue.
 
 ## Links
 
