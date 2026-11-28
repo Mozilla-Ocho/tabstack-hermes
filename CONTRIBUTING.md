@@ -14,7 +14,7 @@ uv pip install -e ".[test,dev]"
 ```
 
 Copy `.env.example` to `.env` if you want a local key, or set it through Hermes with
-`hermes env set TABSTACK_API_KEY <your-key>`.
+`hermes config set TABSTACK_API_KEY <your-key>`.
 
 ## Checks
 
@@ -29,7 +29,7 @@ and the whole end-to-end load through Hermes' plugin loader. Install the host to
 
 ```bash
 uv pip install hermes-agent
-pytest -q                 # 44 tests, nothing skipped
+pytest -q                 # 46 tests, nothing skipped
 ```
 
 A green run with no host installed proves less than it looks like, so install the host before claiming
